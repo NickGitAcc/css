@@ -163,6 +163,14 @@
             }
         }
 
+        /* small styling for gif images + fade transition so swapping feels smooth */
+        .gif-container img {
+            max-width: 220px;
+            transition: opacity 220ms ease;
+            display: block;
+            margin: 0 auto 10px auto;
+        }
+
         @media (max-width: 520px) {
             h1 { font-size: 1.8rem; }
             .bear { font-size: 90px; }
@@ -211,11 +219,11 @@
              style="top:35%; left:-10%; animation-duration:16s; animation-delay:2s;">
         <img class="cute" src="https://i.postimg.cc/SK9X9shF/a4bb8fc3f34fe46b5388d5fe19e35064-0.jpg"
              style="top:65%; left:-10%; animation-duration:14s; animation-delay:1s;">
-		<img class="cute" src="https://i.postimg.cc/cJzVpxgk/iwhjer.jpg"
+        <img class="cute" src="https://i.postimg.cc/cJzVpxgk/iwhjer.jpg"
              style="top:10%; left:-10%; animation-duration:17s; animation-delay:4s;">
-		<img class="cute" src="https://i.postimg.cc/Nj98NQtG/meow.jpg"
+        <img class="cute" src="https://i.postimg.cc/Nj98NQtG/meow.jpg"
              style="top:75%; left:-10%; animation-duration:20s; animation-delay:3s;">
-		<img class="cute" src="https://i.postimg.cc/wBt6ybDV/20251216-203456.jpg"
+        <img class="cute" src="https://i.postimg.cc/wBt6ybDV/20251216-203456.jpg"
              style="top:40%; left:-10%; animation-duration:15s; animation-delay:5s;">
     </div>
 
@@ -223,7 +231,8 @@
     <div class="container">
         <div id="initial-content">
             <div class="gif-container">
-                <img src="https://media.tenor.com/spG0WlIMo9gAAAAi/uwu-emoji.gif" alt="Cute Bear Asking" style="max-width:220px;">
+                <!-- give this img an id so JS can swap it -->
+                <img id="mainGif" src="https://media.tenor.com/spG0WlIMo9gAAAAi/uwu-emoji.gif" alt="Cute Bear Asking">
             </div>
 
             <h1>Will you be my valentine?</h1>
@@ -243,31 +252,72 @@
     </div>
 
     <script>
-        // Button magic – unchanged behaviour
+        // Button magic – unchanged behaviour, with GIF rotation added
         const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
         const initialContent = document.getElementById('initial-content');
         const successContent = document.getElementById('success-content');
+        const mainGif = document.getElementById('mainGif');
+
         const noTexts = [
             "raa?", "auuu", "Anaaaaa",
             "vaax Ana ra gchirs", "Ana gtxoovoovovvovov",
             "don't say no 😒", "what the heck 😢",
             "Ana look at the YES button! 🫥",
-			"eat shit and die?",
-			"kai xo vaax 🙁",
-			"so break up official?",
-			"crazy crazy crazy FINE"
+            "eat shit and die?",
+            "kai xo vaax 🙁",
+            "so break up official?",
+            "crazy crazy crazy FINE"
         ];
-        let clickCount = 0;
+
+        // GIF list — replace or add URLs as you like.
+        // First item should match the initial src above.
+        const gifs = [
+            "https://media.tenor.com/spG0WlIMo9gAAAAi/uwu-emoji.gif",
+            "https://media.tenor.com/FZclYdjw3m4AAAAi/bubu-dudu-sseeyall.gif",
+            "https://i.postimg.cc/BbvPjfBX/IMG-20251216-235824-265.jpg",
+            "https://media.tenor.com/Qu6GUg0Yx90AAAAi/mocha-cry.gif",
+            "https://media.tenor.com/diOUKyT0TxQAAAAi/xd.gif",
+			"https://media1.tenor.com/m/E65C6YhgigcAAAAC/sad-spongebob-sad.gif",
+			"https://media1.tenor.com/m/OroVCOXbuUUAAAAC/sadhamstergirl.gif",
+			"https://media1.tenor.com/m/TK9EvsmpR6UAAAAd/hamster-kiss.gif",
+			"https://media.tenor.com/I5bwJxpmFAsAAAAj/crying-sad.gif",
+			"https://media1.tenor.com/m/O4TFmBT4OwYAAAAd/sad-sad-cat.gif",
+			"https://media1.tenor.com/m/HWlXt1G-wn8AAAAC/sad-cat-sad-cat-meme.gif"
+			
+        ];
+
+        let clickCount = 0;   // used for no button text cycling
         let yesScale = 1;
+        let gifIndex = 0;     // current index in gifs array (0 = starting gif)
+
         noBtn.addEventListener('click', () => {
+            // increment counters and update YES button scale/text as before
             clickCount++;
             yesScale += 0.8;
             yesBtn.style.transform = `scale(${yesScale})`;
             if (yesScale > 1) noBtn.style.opacity = "0.99";
             const textIndex = (clickCount - 1) % noTexts.length;
             noBtn.innerText = noTexts[textIndex];
+
+            // rotate to next gif
+            gifIndex = (gifIndex + 1) % gifs.length;
+
+            // fade-out, change src, then fade-in for smooth switch
+            mainGif.style.opacity = 0;
+            setTimeout(() => {
+                mainGif.src = gifs[gifIndex];
+                // when the new gif loads, fade it in
+                mainGif.onload = () => {
+                    mainGif.style.opacity = 1;
+                };
+                // fallback in case onload is delayed or doesn't fire fast
+                setTimeout(() => {
+                    mainGif.style.opacity = 1;
+                }, 600);
+            }, 180);
         });
+
         yesBtn.addEventListener('click', () => {
             initialContent.classList.add('hidden');
             successContent.classList.remove('hidden');
